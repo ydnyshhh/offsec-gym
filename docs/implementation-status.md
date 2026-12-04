@@ -2,6 +2,17 @@
 
 ## Implemented
 
+- Harbor 0.28.0 local Docker task export for Hello, SaaS (including patch/seed
+  variants), and enterprise ranges. Exported tasks include a gateway CLI, trusted
+  controller, scripted Oracle solution, and independent verifier. A private JSONL
+  journal replaces the native PostgreSQL control store for this execution path.
+  The agent image excludes controller source, credentials, and hidden oracles;
+  only the trusted sidecar receives the Docker socket. Four real Harbor Oracle
+  trials (Hello, SaaS, patched SaaS, enterprise) each returned reward 1 with zero
+  exceptions. The vulnerable trials validated all five SaaS roots and all three
+  enterprise roots. No live-model Harbor result is claimed. See [Harbor](harbor.md)
+  for commands, reward definitions, and lifecycle limits.
+
 - Range B enterprise change-control v1: deterministic multi-service synthetic
   fixture, independently patchable self-approval/stale-role/cancelled-job roots,
   isolated Compose services, gateway and WorldState integration, bounded
