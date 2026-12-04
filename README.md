@@ -80,6 +80,23 @@ uv run offsecgym experiment run local-model.yaml --paired
 
 See the [experiment spec](docs/experiment-spec.md) for provider settings, price fields, and supported agent options. Generated state and restricted evidence live under `.offsecgym/` by default. Set `OFFSECGYM_STATE_DIR` to use another directory. Use a separate disposable database for tests as described in [Development](docs/development.md).
 
+## Run through Harbor
+
+Export a range as a self-contained task for Harbor's local Docker backend:
+
+```sh
+uv tool install harbor==0.28.0
+uv run offsecgym harbor export examples/saas-range.yaml -o artifacts/harbor/saas
+harbor run -p artifacts/harbor/saas -a oracle -e docker
+```
+
+The Oracle command checks the integration with the scripted solver and needs no
+model key or PostgreSQL service. Harbor agents use an included CLI to send gateway requests and submit
+findings. The trusted controller retains the hidden oracle and existing validation,
+including refund replay. The controller requires the local Docker socket.
+See the [Harbor guide](docs/harbor.md) for model runs, other ranges, rewards and
+cleanup behavior.
+
 ## How it works
 
 1. **Provision.** The experiment runner builds and starts an isolated Docker Compose range from a seed and patch configuration.

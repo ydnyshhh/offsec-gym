@@ -6,6 +6,7 @@ import asyncio
 import json
 import os
 from pathlib import Path
+from typing import Annotated
 from uuid import UUID
 
 import typer
@@ -45,9 +46,32 @@ app = typer.Typer(help="Synthetic-range research platform")
 range_app = typer.Typer(help="Build and manage isolated synthetic ranges")
 spec_app = typer.Typer(help="Versioned input specifications")
 experiment_app = typer.Typer(help="Run deterministic synthetic-range experiments")
+harbor_app = typer.Typer(help="Export ranges as Harbor tasks")
 app.add_typer(range_app, name="range")
 app.add_typer(spec_app, name="spec")
 app.add_typer(experiment_app, name="experiment")
+app.add_typer(harbor_app, name="harbor")
+
+
+@harbor_app.command("export")
+def harbor_export(
+    spec_path: Path,
+    output: Annotated[Path, typer.Option("--output", "-o", help="New Harbor task directory")],
+    max_actions: int = typer.Option(120, min=1, help="Gateway action and HTTP request ceiling"),
+) -> None:
+    """Export a range spec as a self-contained local Docker Harbor task."""
+    from offsecgym.harbor.export import export_task
+    from offsecgym.schemas.specs import Budget
+
+    try:
+        spec = _load_spec(spec_path, RangeSpec)
+        destination = export_task(
+            spec, output, Budget(max_actions=max_actions, max_http_requests=max_actions)
+        )
+    except (OSError, ValueError, yaml.YAMLError) as exc:
+        typer.echo(f"Harbor export error: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    typer.echo(str(destination))
 
 
 @app.command()

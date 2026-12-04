@@ -42,6 +42,29 @@ discoverable CLI; SQLAlchemy with asyncpg persists events; Alembic versions the 
 PyYAML reads declarative specs. Redis, Kubernetes, an LLM framework, and a dashboard are not
 required for these milestones. Dependencies are locked in `uv.lock`.
 
+## Harbor trials
+
+`offsecgym harbor export` creates a portable Harbor task for the local Docker
+backend. Harbor owns the agent container and a trusted controller sidecar. Only
+the controller receives the Docker socket. It uses `ComposeRangeRuntime` to create
+the usual isolated targets, `ComposeActionGateway` to record requests, and
+`BoundFindingSink` plus `DeterministicValidator` to score submissions. SaaS mutable
+proofs retain `CloneReplayVerifier`. The agent reaches the controller through a
+small HTTP client and cannot set run, instance, generation, or action ownership.
+
+Each controller serializes all requests for one trial and keeps an append-only
+JSONL journal in its private state directory. This uses the gateway's local action
+reservation adapter. It has no distributed controller or restart support. The
+Harbor verifier retrieves the final events and evaluation before teardown and
+writes them to `/logs/verifier/offsecgym.json`. Historical PostgreSQL study
+collection remains a separate execution path. Harbor enforces the agent's wall
+timeout and records model usage, while the gateway enforces action/request limits.
+
+The exported task's Oracle solution calls the existing scripted solver through
+the same HTTP interface. Its source is uploaded by Harbor after the trial starts
+and is excluded from the agent image. The exported range config, fixtures, hidden
+oracle, and implementation source remain in the trusted controller image.
+
 ## Control database
 
 The `events` table is the authoritative history. `runs` serializes each run's
